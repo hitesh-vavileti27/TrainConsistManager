@@ -1,63 +1,45 @@
+import java.util.ArrayList;
+import java.util.List;
+
 public class TrainConsistApp {
+
+    // Helper method to encapsulate our search operation and defensive checks
+    public static void searchBogie(List<String> trainConsist, String searchKey) {
+        System.out.println("Initiating search for Bogie ID: [" + searchKey + "]...");
+
+        // Key Requirement & Concept: State Validation & Fail-Fast Principle
+        // We validate the condition *before* attempting any search logic.
+        if (trainConsist == null || trainConsist.isEmpty()) {
+            // Key Requirement: Throw IllegalStateException if no bogies exist
+            throw new IllegalStateException("CRITICAL ERROR: Cannot perform search. The train consist is completely empty!");
+        }
+
+        // If the defensive check passes, normal search logic would execute here
+        System.out.println(">>> Train state verified. Proceeding with search logic...");
+        System.out.println(">>> [SUCCESS] Bogie search completed.");
+    }
 
     public static void main(String[] args) {
         
         System.out.println("=== Train Consist Management App ===");
-        System.out.println("--- Use Case 19: Optimized Lookup with Binary Search ---\n");
+        System.out.println("--- Use Case 20: Defensive Programming & State Validation ---\n");
         
-        // Key Requirement & Concept: Sorted Data Precondition
-        // Binary search fundamentally breaks if the array is not ordered!
-        String[] sortedBogieIds = {"B-102", "B-211", "B-305", "B-404", "B-999"};
+        // Setup: We explicitly create an empty train consist
+        List<String> emptyTrain = new ArrayList<>();
         
-        String searchKey = "B-404";
-        System.out.println("Initiating Binary Search for Bogie ID: [" + searchKey + "]\n");
+        System.out.println("Current Train Status: 0 Bogies Attached.\n");
         
-        // Key Requirement: Initialize low and high indexes
-        int low = 0;
-        int high = sortedBogieIds.length - 1;
-        
-        boolean found = false;
-        int indexFound = -1;
-        int steps = 0;
-        
-        // Key Requirement: Stop when found or when range is exhausted (low > high)
-        while (low <= high) {
-            steps++;
+        // Key Concept: Runtime Exception Handling
+        try {
+            // User triggers a search operation on the empty train
+            searchBogie(emptyTrain, "B-404");
             
-            // Key Requirement: Compute mid index correctly
-            // (low + high) / 2 works, but low + (high - low) / 2 prevents integer overflow in massive arrays
-            int mid = low + (high - low) / 2; 
-            
-            System.out.println("Step " + steps + ": Checking index " + mid + " (Value: " + sortedBogieIds[mid] + ")");
-            
-            // Key Requirement: Compare key with mid element using compareTo()
-            int comparisonResult = searchKey.compareTo(sortedBogieIds[mid]);
-            
-            if (comparisonResult == 0) {
-                // Match found!
-                found = true;
-                indexFound = mid;
-                break;
-            } else if (comparisonResult > 0) {
-                // Key Concept: Adjust search range (Ignore the left half)
-                // searchKey is alphabetically "greater" than the mid value
-                System.out.println(" -> '" + searchKey + "' is greater. Moving search to the upper half.");
-                low = mid + 1;
-            } else {
-                // Key Concept: Adjust search range (Ignore the right half)
-                // searchKey is alphabetically "smaller" than the mid value
-                System.out.println(" -> '" + searchKey + "' is smaller. Moving search to the lower half.");
-                high = mid - 1;
-            }
+        } catch (IllegalStateException e) {
+            // We catch the exception to gracefully display the error without crashing the whole app
+            System.out.println(">>> [OPERATION HALTED] " + e.getMessage());
         }
         
-        // Key Requirement: Display the result
-        System.out.println("\n--- Search Results ---");
-        if (found) {
-            System.out.println(">>> [SUCCESS] Bogie " + searchKey + " located at position index " + indexFound + ".");
-            System.out.println(">>> Found in just " + steps + " step(s).");
-        } else {
-            System.out.println(">>> [NOT FOUND] Bogie " + searchKey + " is not attached to this train.");
-        }
+        System.out.println("\n--- System Status ---");
+        System.out.println("System remains online. Ready for new operations.");
     }
 }
