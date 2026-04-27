@@ -1,39 +1,34 @@
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 public class TrainConsistApp {
 
     public static void main(String[] args) {
         
         System.out.println("=== Train Consist Management App ===");
-        System.out.println("--- Use Case 5: Ordered Uniqueness with LinkedHashSet ---\n");
+        System.out.println("--- Use Case 6: Bogie Capacity Mapping with HashMap ---\n");
         
-        // Key Requirement & Concept: Create a LinkedHashSet
-        // Combines the uniqueness of a Set with the ordering of a LinkedList
-        Set<String> trainFormation = new LinkedHashSet<>();
+        // Key Requirement & Concept: Create a HashMap<String, Integer>
+        // The Map interface defines the contract for key-value pairs.
+        // String represents the Bogie Type (Key), Integer represents the Capacity (Value).
+        Map<String, Integer> bogieCapacities = new HashMap<>();
         
-        // Key Requirement & Concept: Attach bogies (Insertion Order Preservation)
-        System.out.println("Attaching bogies to the formation...");
-        trainFormation.add("Engine");
-        trainFormation.add("Sleeper");
-        trainFormation.add("Cargo");
-        trainFormation.add("Guard");
+        // Key Requirement & Concept: Insert capacities using the put() method
+        System.out.println("Registering bogie seating and load capacities...");
+        bogieCapacities.put("Sleeper", 72);
+        bogieCapacities.put("AC Chair", 78);
+        bogieCapacities.put("First Class", 24);
         
-        System.out.println("Current Formation: " + trainFormation + "\n");
+        // Key Concept: Fast Lookup Using Keys
+        // HashMaps allow instant retrieval of a value if you know the key.
+        System.out.println("\n--- Quick Lookup ---");
+        System.out.println("Retrieving capacity for 'Sleeper': " + bogieCapacities.get("Sleeper") + " passengers\n");
         
-        // Key Requirement & Concept: Attempt to attach a duplicate bogie
-        System.out.println("Attempting to attach another 'Sleeper' bogie...");
-        boolean isAdded = trainFormation.add("Sleeper");
-        
-        // Key Concept: Automatic Deduplication
-        System.out.println("Was duplicate 'Sleeper' attached? " + isAdded + "\n");
-        
-        // Key Requirement & Concept: Display the final formation order (Ordered Iteration)
-        System.out.println("Final Train Formation (Order Maintained, No Duplicates):");
-        int position = 1;
-        for (String bogie : trainFormation) {
-            System.out.println("Position " + position + ": [ " + bogie + " ]");
-            position++;
+        // Key Requirement & Concept: Iterate over the map using entrySet()
+        // entrySet() gives us a set of Map.Entry objects, containing both the key and the value.
+        System.out.println("--- Complete Capacity Report ---");
+        for (Map.Entry<String, Integer> entry : bogieCapacities.entrySet()) {
+            System.out.println("Bogie Type: [ " + entry.getKey() + " ] --> Capacity: " + entry.getValue());
         }
     }
 }
