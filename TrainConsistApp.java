@@ -1,72 +1,77 @@
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class TrainConsistApp {
 
-    // Setup: Basic Bogie class for testing
-    static class Bogie {
+    // Key Requirement & Concept: Create a custom exception class
+    // Extending 'Exception' makes this a "Checked Exception", meaning Java will 
+    // force the developer to handle it using a try-catch block.
+    static class InvalidCapacityException extends Exception {
+        public InvalidCapacityException(String message) {
+            super(message);
+        }
+    }
+
+    // Setup: Bogie class with Fail-Fast Validation
+    static class PassengerBogie {
         private String name;
         private int capacity;
 
-        public Bogie(String name, int capacity) {
+        // Key Requirement: Declare the constructor with 'throws'
+        public PassengerBogie(String name, int capacity) throws InvalidCapacityException {
+            
+            // Key Requirement: Validate capacity and use the 'throw' keyword
+            if (capacity <= 0) {
+                throw new InvalidCapacityException("Capacity must be greater than zero. Received: " + capacity + " for bogie '" + name + "'");
+            }
+            
+            // If validation passes, construct the object
             this.name = name;
             this.capacity = capacity;
         }
 
-        public int getCapacity() { return capacity; }
+        @Override
+        public String toString() {
+            return "[ " + name + " | Seats: " + capacity + " ]";
+        }
     }
 
     public static void main(String[] args) {
         
         System.out.println("=== Train Consist Management App ===");
-        System.out.println("--- Use Case 13: Performance Benchmarking ---\n");
+        System.out.println("--- Use Case 14: Custom Exceptions & Validation ---\n");
         
-        // Setup: Create a massive collection of bogies for testing
-        System.out.println("Generating 1,000,000 test bogies...");
-        List<Bogie> testBogies = new ArrayList<>();
-        for (int i = 0; i < 1000000; i++) {
-            // Alternate capacities between 40 and 70
-            testBogies.add(new Bogie("Bogie-" + i, (i % 2 == 0) ? 40 : 70));
+        List<PassengerBogie> trainConsist = new ArrayList<>();
+        
+        System.out.println("Assembling train with strict capacity rules...\n");
+        
+        // Because the constructor throws a Checked Exception, we MUST wrap it in a try-catch block
+        try {
+            System.out.println("Attempting to add 'Sleeper'...");
+            trainConsist.add(new PassengerBogie("Sleeper", 72));
+            System.out.println("[SUCCESS] Sleeper added.");
+            
+            System.out.println("Attempting to add 'AC Chair'...");
+            trainConsist.add(new PassengerBogie("AC Chair", 78));
+            System.out.println("[SUCCESS] AC Chair added.");
+            
+            System.out.println("Attempting to add 'Defective Coach' with 0 capacity...");
+            // This line will fail and instantly jump to the catch block
+            trainConsist.add(new PassengerBogie("Defective Coach", 0));
+            
+            // This code will never be executed because the exception interrupts the flow
+            System.out.println("[SUCCESS] Defective Coach added.");
+            
+        } catch (InvalidCapacityException e) {
+            // Catching our custom exception and handling it gracefully
+            System.out.println("\n>>> SECURITY ALERT: " + e.getMessage());
+            System.out.println(">>> ACTION: Assembly halted. Corrupted bogie rejected.");
         }
         
-        System.out.println("Test data generated. Starting benchmark...\n");
-
-        // ==========================================
-        // Test 1: Traditional Loop-Based Processing
-        // ==========================================
-        long loopStart = System.nanoTime(); // Key Concept: System.nanoTime()
-        
-        List<Bogie> loopFiltered = new ArrayList<>();
-        for (Bogie b : testBogies) {
-            if (b.getCapacity() > 50) {
-                loopFiltered.add(b);
-            }
+        // Key Requirement: Ensure invalid bogies are never added
+        System.out.println("\n--- Final Train Consist (Safe & Validated) ---");
+        for (PassengerBogie bogie : trainConsist) {
+            System.out.println(bogie);
         }
-        
-        long loopEnd = System.nanoTime();
-        long loopDuration = loopEnd - loopStart; // Key Concept: Compute elapsed time
-
-        // ==========================================
-        // Test 2: Declarative Stream-Based Processing
-        // ==========================================
-        long streamStart = System.nanoTime(); 
-        
-        List<Bogie> streamFiltered = testBogies.stream()
-                .filter(b -> b.getCapacity() > 50)
-                .collect(Collectors.toList());
-                
-        long streamEnd = System.nanoTime();
-        long streamDuration = streamEnd - streamStart; 
-
-        // ==========================================
-        // Display Results
-        // ==========================================
-        System.out.println("--- Benchmark Results (Filtering Capacity > 50) ---");
-        System.out.println("Items matched: " + loopFiltered.size());
-        
-        // Displaying in both nanoseconds (for micro-measurement) and milliseconds (for human readability)
-        System.out.println("Loop-Based Execution Time:   " + loopDuration + " ns (" + (loopDuration / 1_000_000) + " ms)");
-        System.out.println("Stream-Based Execution Time: " + streamDuration + " ns (" + (streamDuration / 1_000_000) + " ms)");
     }
 }
