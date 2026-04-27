@@ -1,54 +1,61 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class TrainConsistApp {
 
-    // Key Requirement: Reusing the Bogie class from UC7
+    // Key Requirement: Reusing the Bogie class (upgraded with a 'type' field for categorization)
     static class Bogie {
+        private String type;
         private String name;
         private int capacity;
 
-        public Bogie(String name, int capacity) {
+        public Bogie(String type, String name, int capacity) {
+            this.type = type;
             this.name = name;
             this.capacity = capacity;
         }
 
+        // Lambda Classification Logic will use this getter
+        public String getType() { return type; }
         public String getName() { return name; }
         public int getCapacity() { return capacity; }
 
         @Override
         public String toString() {
-            return "[ " + name + " | Seats: " + capacity + " ]";
+            return "[ " + name + " | Capacity: " + capacity + " ]";
         }
     }
 
     public static void main(String[] args) {
         
         System.out.println("=== Train Consist Management App ===");
-        System.out.println("--- Use Case 8: Filtering with Stream API ---\n");
+        System.out.println("--- Use Case 9: Grouping with Stream Collectors ---\n");
         
-        // Setup: Reusing the Bogie list creation
-        List<Bogie> passengerBogies = new ArrayList<>();
-        passengerBogies.add(new Bogie("Sleeper", 72));
-        passengerBogies.add(new Bogie("AC Chair", 78));
-        passengerBogies.add(new Bogie("First Class", 24));
+        // Setup: Create a list of mixed bogie types
+        List<Bogie> trainConsist = new ArrayList<>();
+        trainConsist.add(new Bogie("Passenger", "Sleeper", 72));
+        trainConsist.add(new Bogie("Passenger", "AC Chair", 78));
+        trainConsist.add(new Bogie("Freight", "Coal Wagon", 100));
+        trainConsist.add(new Bogie("Freight", "Oil Tanker", 50));
+        trainConsist.add(new Bogie("Passenger", "First Class", 24));
         
-        System.out.println("--- All Available Bogies ---");
-        for (Bogie bogie : passengerBogies) {
-            System.out.println(bogie);
-        }
+        // Key Concepts: stream(), groupingBy(), and Map Output Structure
+        // This pipeline streams the list and automatically sorts them into a Map.
+        // The Key is the 'type' (String), and the Value is a List of Bogies belonging to that type.
+        Map<String, List<Bogie>> groupedBogies = trainConsist.stream()
+                .collect(Collectors.groupingBy(bogie -> bogie.getType()));
         
-        // Key Concepts: Stream API, filter(), Lambda Expressions, and collect()
-        // We create a stream, apply our condition (capacity > 60), and package the results into a new list.
-        List<Bogie> highCapacityBogies = passengerBogies.stream()
-                .filter(b -> b.getCapacity() > 60)
-                .collect(Collectors.toList()); // Note: In Java 16+, you can just use .toList()
-        
-        // Key Requirement: Display the filtered bogies
-        System.out.println("\n--- Filtered Bogies (Capacity > 60) ---");
-        for (Bogie bogie : highCapacityBogies) {
-            System.out.println(bogie);
+        // Key Requirement: Print the grouped bogie structure
+        System.out.println("--- Grouped Train Consist Report ---");
+        for (Map.Entry<String, List<Bogie>> category : groupedBogies.entrySet()) {
+            System.out.println("\nCategory: " + category.getKey().toUpperCase());
+            
+            // Iterate through the list of bogies inside this specific category
+            for (Bogie bogie : category.getValue()) {
+                System.out.println("   -> " + bogie);
+            }
         }
     }
 }
