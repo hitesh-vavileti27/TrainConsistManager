@@ -1,77 +1,79 @@
-import java.util.ArrayList;
-import java.util.List;
-
 public class TrainConsistApp {
 
-    // Key Requirement & Concept: Create a custom exception class
-    // Extending 'Exception' makes this a "Checked Exception", meaning Java will 
-    // force the developer to handle it using a try-catch block.
-    static class InvalidCapacityException extends Exception {
-        public InvalidCapacityException(String message) {
+    // Key Requirement & Concept: Create a Custom Runtime Exception
+    // Extending RuntimeException makes this an "Unchecked Exception". 
+    // Java does not force the developer to declare it in the method signature with 'throws'.
+    static class CargoSafetyException extends RuntimeException {
+        public CargoSafetyException(String message) {
             super(message);
         }
     }
 
-    // Setup: Bogie class with Fail-Fast Validation
-    static class PassengerBogie {
-        private String name;
-        private int capacity;
+    // Setup: GoodsBogie class with assignment logic
+    static class GoodsBogie {
+        private String bogieId;
+        private String shape;
+        private String cargo;
 
-        // Key Requirement: Declare the constructor with 'throws'
-        public PassengerBogie(String name, int capacity) throws InvalidCapacityException {
+        public GoodsBogie(String bogieId, String shape) {
+            this.bogieId = bogieId;
+            this.shape = shape;
+            this.cargo = "Empty"; // Default state
+        }
+
+        public String getBogieId() { return bogieId; }
+
+        // Key Requirement: Validate cargo and shape compatibility
+        public void assignCargo(String newCargo) {
+            System.out.println("Attempting to load '" + newCargo + "' into a " + shape + " bogie...");
             
-            // Key Requirement: Validate capacity and use the 'throw' keyword
-            if (capacity <= 0) {
-                throw new InvalidCapacityException("Capacity must be greater than zero. Received: " + capacity + " for bogie '" + name + "'");
+            if (shape.equalsIgnoreCase("Rectangular") && newCargo.equalsIgnoreCase("Petroleum")) {
+                // Key Concept: throw Keyword used for Unchecked Exception
+                throw new CargoSafetyException("CRITICAL SAFETY VIOLATION: Petroleum cannot be stored in a Rectangular bogie due to sloshing risks!");
             }
             
-            // If validation passes, construct the object
-            this.name = name;
-            this.capacity = capacity;
+            this.cargo = newCargo;
+            System.out.println(">>> [APPROVED] Cargo successfully loaded.");
         }
 
         @Override
         public String toString() {
-            return "[ " + name + " | Seats: " + capacity + " ]";
+            return "[ Bogie: " + bogieId + " | Shape: " + shape + " | Cargo: " + cargo + " ]";
         }
     }
 
     public static void main(String[] args) {
         
         System.out.println("=== Train Consist Management App ===");
-        System.out.println("--- Use Case 14: Custom Exceptions & Validation ---\n");
+        System.out.println("--- Use Case 15: Graceful Error Handling with try-catch-finally ---\n");
         
-        List<PassengerBogie> trainConsist = new ArrayList<>();
+        GoodsBogie boxcar = new GoodsBogie("GB-101", "Rectangular");
+        System.out.println("Initial State: " + boxcar + "\n");
         
-        System.out.println("Assembling train with strict capacity rules...\n");
-        
-        // Because the constructor throws a Checked Exception, we MUST wrap it in a try-catch block
+        // --- Scenario 1: Safe Assignment ---
+        // Key Concept: try-catch-finally structure
         try {
-            System.out.println("Attempting to add 'Sleeper'...");
-            trainConsist.add(new PassengerBogie("Sleeper", 72));
-            System.out.println("[SUCCESS] Sleeper added.");
-            
-            System.out.println("Attempting to add 'AC Chair'...");
-            trainConsist.add(new PassengerBogie("AC Chair", 78));
-            System.out.println("[SUCCESS] AC Chair added.");
-            
-            System.out.println("Attempting to add 'Defective Coach' with 0 capacity...");
-            // This line will fail and instantly jump to the catch block
-            trainConsist.add(new PassengerBogie("Defective Coach", 0));
-            
-            // This code will never be executed because the exception interrupts the flow
-            System.out.println("[SUCCESS] Defective Coach added.");
-            
-        } catch (InvalidCapacityException e) {
-            // Catching our custom exception and handling it gracefully
-            System.out.println("\n>>> SECURITY ALERT: " + e.getMessage());
-            System.out.println(">>> ACTION: Assembly halted. Corrupted bogie rejected.");
+            boxcar.assignCargo("Coal");
+        } catch (CargoSafetyException e) {
+            System.out.println(">>> [DENIED] " + e.getMessage());
+        } finally {
+            // Key Concept: finally Block always executes
+            System.out.println("[SYSTEM LOG] Assignment operation closed for " + boxcar.getBogieId() + ".\n");
         }
         
-        // Key Requirement: Ensure invalid bogies are never added
-        System.out.println("\n--- Final Train Consist (Safe & Validated) ---");
-        for (PassengerBogie bogie : trainConsist) {
-            System.out.println(bogie);
+        // --- Scenario 2: Unsafe Assignment ---
+        try {
+            boxcar.assignCargo("Petroleum");
+        } catch (CargoSafetyException e) {
+            // We catch the exception here so the app doesn't crash!
+            System.out.println(">>> [DENIED] " + e.getMessage());
+        } finally {
+            System.out.println("[SYSTEM LOG] Assignment operation closed for " + boxcar.getBogieId() + ".\n");
         }
+        
+        // Key Requirement: Ensure the application continues after failure
+        System.out.println("--- System Check ---");
+        System.out.println("System is still online and functional.");
+        System.out.println("Final State: " + boxcar);
     }
 }
