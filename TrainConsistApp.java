@@ -1,11 +1,10 @@
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class TrainConsistApp {
 
-    // Key Requirement & Concept: Custom Objects
-    // We create a Bogie class to hold multiple properties (name and capacity)
+    // Key Requirement: Reusing the Bogie class from UC7
     static class Bogie {
         private String name;
         private int capacity;
@@ -18,7 +17,6 @@ public class TrainConsistApp {
         public String getName() { return name; }
         public int getCapacity() { return capacity; }
 
-        // Overriding toString() makes it easy to print the object cleanly
         @Override
         public String toString() {
             return "[ " + name + " | Seats: " + capacity + " ]";
@@ -28,28 +26,28 @@ public class TrainConsistApp {
     public static void main(String[] args) {
         
         System.out.println("=== Train Consist Management App ===");
-        System.out.println("--- Use Case 7: Sorting Objects with Comparator ---\n");
+        System.out.println("--- Use Case 8: Filtering with Stream API ---\n");
         
-        // Key Requirement & Concept: Create a List<Bogie>
+        // Setup: Reusing the Bogie list creation
         List<Bogie> passengerBogies = new ArrayList<>();
-        
-        // Key Requirement: Add custom bogie objects with capacities
         passengerBogies.add(new Bogie("Sleeper", 72));
         passengerBogies.add(new Bogie("AC Chair", 78));
         passengerBogies.add(new Bogie("First Class", 24));
         
-        System.out.println("--- Unsorted Bogies (Insertion Order) ---");
+        System.out.println("--- All Available Bogies ---");
         for (Bogie bogie : passengerBogies) {
             System.out.println(bogie);
         }
         
-        // Key Requirement & Concept: Comparator, Lambda Expressions, and sort() Method
-        // We tell Java EXACTLY how to sort these custom objects. 
-        // The lambda expression (b -> b.getCapacity()) says: "For every bogie 'b', look at its capacity to decide the order."
-        passengerBogies.sort(Comparator.comparingInt(b -> b.getCapacity()));
+        // Key Concepts: Stream API, filter(), Lambda Expressions, and collect()
+        // We create a stream, apply our condition (capacity > 60), and package the results into a new list.
+        List<Bogie> highCapacityBogies = passengerBogies.stream()
+                .filter(b -> b.getCapacity() > 60)
+                .collect(Collectors.toList()); // Note: In Java 16+, you can just use .toList()
         
-        System.out.println("\n--- Sorted Bogies (By Capacity, Ascending) ---");
-        for (Bogie bogie : passengerBogies) {
+        // Key Requirement: Display the filtered bogies
+        System.out.println("\n--- Filtered Bogies (Capacity > 60) ---");
+        for (Bogie bogie : highCapacityBogies) {
             System.out.println(bogie);
         }
     }
