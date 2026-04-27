@@ -1,53 +1,49 @@
-import java.util.ArrayList;
-import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class TrainConsistApp {
-
-    // Setup: Reusing the standard Bogie class
-    static class Bogie {
-        private String name;
-        private int capacity;
-
-        public Bogie(String name, int capacity) {
-            this.name = name;
-            this.capacity = capacity;
-        }
-
-        public String getName() { return name; }
-        public int getCapacity() { return capacity; }
-
-        @Override
-        public String toString() {
-            return "[ " + name + " | Seats: " + capacity + " ]";
-        }
-    }
 
     public static void main(String[] args) {
         
         System.out.println("=== Train Consist Management App ===");
-        System.out.println("--- Use Case 10: Aggregating Capacity with Stream Reduction ---\n");
+        System.out.println("--- Use Case 11: Format Validation with Regex ---\n");
         
-        // Key Requirement: Reuse the list of Bogie objects
-        List<Bogie> passengerBogies = new ArrayList<>();
-        passengerBogies.add(new Bogie("Sleeper", 72));
-        passengerBogies.add(new Bogie("AC Chair", 78));
-        passengerBogies.add(new Bogie("First Class", 24));
+        // Key Requirement & Concept: Define regex patterns
+        // "TRN-\\d{4}" means exactly the letters 'TRN-' followed by exactly 4 digits.
+        // "PET-[A-Z]{2}" means exactly the letters 'PET-' followed by exactly 2 uppercase letters.
+        String trainIdRegex = "TRN-\\d{4}";
+        String cargoCodeRegex = "PET-[A-Z]{2}";
         
-        System.out.println("Current Train Consist:");
-        for (Bogie bogie : passengerBogies) {
-            System.out.println(bogie);
+        // Key Requirement & Concept: Compile patterns using the Pattern class
+        // Compiling the pattern once makes it highly efficient to reuse against multiple inputs.
+        Pattern trainPattern = Pattern.compile(trainIdRegex);
+        Pattern cargoPattern = Pattern.compile(cargoCodeRegex);
+        
+        // Test inputs representing what a User might enter
+        String[] sampleTrainIds = {"TRN-1234", "TRN-89A", "TRN-98765"};
+        String[] sampleCargoCodes = {"PET-XY", "PET-12", "pet-AB"};
+        
+        // Key Requirement: Validate Train IDs
+        System.out.println("--- Train ID Validation ---");
+        for (String id : sampleTrainIds) {
+            // Key Concept: Create Matcher objects and use matches()
+            Matcher matcher = trainPattern.matcher(id);
+            if (matcher.matches()) {
+                System.out.println("[ACCEPTED] " + id + " is a valid Train ID.");
+            } else {
+                System.out.println("[REJECTED] " + id + " is invalid. Format must be TRN-XXXX (4 digits).");
+            }
         }
         
-        // Key Concepts: stream(), map(), reduce(), and Method Reference
-        // 1. stream() opens the pipeline.
-        // 2. map() transforms the stream of Bogie objects into a stream of Integers.
-        // 3. reduce(0, Integer::sum) starts at 0 and adds every integer together.
-        int totalSeatingCapacity = passengerBogies.stream()
-                .map(b -> b.getCapacity()) 
-                .reduce(0, Integer::sum);
-        
-        // Key Requirement: Display the total seating capacity
-        System.out.println("\nCalculated Metrics:");
-        System.out.println("-> Total Seating Capacity: " + totalSeatingCapacity + " passengers");
+        // Key Requirement: Validate Cargo Codes
+        System.out.println("\n--- Cargo Code Validation ---");
+        for (String code : sampleCargoCodes) {
+            Matcher matcher = cargoPattern.matcher(code);
+            if (matcher.matches()) {
+                System.out.println("[ACCEPTED] " + code + " is a valid Cargo Code.");
+            } else {
+                System.out.println("[REJECTED] " + code + " is invalid. Format must be PET-XX (2 uppercase letters).");
+            }
+        }
     }
 }
