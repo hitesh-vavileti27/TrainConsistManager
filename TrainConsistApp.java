@@ -3,38 +3,59 @@ public class TrainConsistApp {
     public static void main(String[] args) {
         
         System.out.println("=== Train Consist Management App ===");
-        System.out.println("--- Use Case 18: Unsorted Lookup with Linear Search ---\n");
+        System.out.println("--- Use Case 19: Optimized Lookup with Binary Search ---\n");
         
-        // Key Requirement: Create an array of bogie IDs (Notice they are completely unsorted)
-        String[] bogieIds = {"B-404", "B-102", "B-999", "B-305", "B-211"};
+        // Key Requirement & Concept: Sorted Data Precondition
+        // Binary search fundamentally breaks if the array is not ordered!
+        String[] sortedBogieIds = {"B-102", "B-211", "B-305", "B-404", "B-999"};
         
-        // Key Requirement: Accept a bogie ID to search
-        String searchKey = "B-999";
+        String searchKey = "B-404";
+        System.out.println("Initiating Binary Search for Bogie ID: [" + searchKey + "]\n");
         
-        System.out.println("Initiating search for Bogie ID: [" + searchKey + "]...\n");
+        // Key Requirement: Initialize low and high indexes
+        int low = 0;
+        int high = sortedBogieIds.length - 1;
         
         boolean found = false;
         int indexFound = -1;
+        int steps = 0;
         
-        // Key Requirement & Concept: Traverse the array using a sequential loop
-        for (int i = 0; i < bogieIds.length; i++) {
-            System.out.println("Checking index " + i + ": " + bogieIds[i]);
+        // Key Requirement: Stop when found or when range is exhausted (low > high)
+        while (low <= high) {
+            steps++;
             
-            // Key Requirement & Concept: Compare each ID using equals()
-            if (bogieIds[i].equals(searchKey)) {
+            // Key Requirement: Compute mid index correctly
+            // (low + high) / 2 works, but low + (high - low) / 2 prevents integer overflow in massive arrays
+            int mid = low + (high - low) / 2; 
+            
+            System.out.println("Step " + steps + ": Checking index " + mid + " (Value: " + sortedBogieIds[mid] + ")");
+            
+            // Key Requirement: Compare key with mid element using compareTo()
+            int comparisonResult = searchKey.compareTo(sortedBogieIds[mid]);
+            
+            if (comparisonResult == 0) {
+                // Match found!
                 found = true;
-                indexFound = i;
-                
-                // Key Concept: Early Termination
-                // We found it! No need to keep searching the rest of the train.
-                break; 
+                indexFound = mid;
+                break;
+            } else if (comparisonResult > 0) {
+                // Key Concept: Adjust search range (Ignore the left half)
+                // searchKey is alphabetically "greater" than the mid value
+                System.out.println(" -> '" + searchKey + "' is greater. Moving search to the upper half.");
+                low = mid + 1;
+            } else {
+                // Key Concept: Adjust search range (Ignore the right half)
+                // searchKey is alphabetically "smaller" than the mid value
+                System.out.println(" -> '" + searchKey + "' is smaller. Moving search to the lower half.");
+                high = mid - 1;
             }
         }
         
-        // Key Requirement: Print whether the bogie exists
+        // Key Requirement: Display the result
         System.out.println("\n--- Search Results ---");
         if (found) {
             System.out.println(">>> [SUCCESS] Bogie " + searchKey + " located at position index " + indexFound + ".");
+            System.out.println(">>> Found in just " + steps + " step(s).");
         } else {
             System.out.println(">>> [NOT FOUND] Bogie " + searchKey + " is not attached to this train.");
         }
