@@ -1,24 +1,39 @@
 import java.util.ArrayList;
 import java.util.List;
 
-// Key Concept: Class - Container for the program data and logic
 public class TrainConsistApp {
 
-    // Key Concept: Main Method & Static Keyword - The entry point of the Java application
     public static void main(String[] args) {
         
-        // Key Concept: Console Output - Printing the welcome message
         System.out.println("=== Train Consist Management App ===");
+        System.out.println("--- Use Case 2: Dynamic Insertion and Removal ---\n");
         
-        // Key Concept: List Interface, ArrayList, & Dynamic Initialization
-        // We create an empty collection that can grow dynamically as bogies are added.
-        // (Using String here to represent bogie names/IDs, but this could be a custom Bogie object)
-        List<String> trainConsist = new ArrayList<>();
+        // Key Requirement: Create an ArrayList<String> for passenger bogies
+        // Key Concept: ArrayList (Resizable collection)
+        List<String> passengerBogies = new ArrayList<>();
         
-        // Key Concept: Console Output - Displaying the initial state
-        System.out.println("Train consist initialized.");
-        System.out.println("Initial bogie count: " + trainConsist.size());
+        // Key Requirement & Concept: Add bogies using add() method
+        // Notice how it preserves insertion order
+        passengerBogies.add("Sleeper");
+        passengerBogies.add("AC Chair");
+        passengerBogies.add("First Class");
         
-        // Program continues...
+        // Key Requirement: Print the list after insertion
+        System.out.println("Initial Bogies Attached:");
+        System.out.println(passengerBogies);
+        System.out.println("Total count: " + passengerBogies.size() + "\n");
+        
+        // Key Requirement & Concept: Remove one bogie using remove() method
+        System.out.println("Detaching 'AC Chair'...");
+        passengerBogies.remove("AC Chair");
+        
+        // Key Requirement & Concept: Use contains() to check if 'Sleeper' exists
+        boolean hasSleeper = passengerBogies.contains("Sleeper");
+        System.out.println("Checking consist... Is 'Sleeper' still attached? " + hasSleeper + "\n");
+        
+        // Key Requirement: Print final list state
+        System.out.println("Final Train Consist State:");
+        System.out.println(passengerBogies);
+        System.out.println("Final count: " + passengerBogies.size());
     }
 }
